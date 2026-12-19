@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: pulsearena
+      POSTGRES_PASSWORD: "M_bM9_Wh7VH-hNMiGT4kpVksea0g2bk8"
+    volumes:
+      - pulsearena_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: pulsearena_test
+      POSTGRES_PASSWORD: "9Cc2e7T4NkYbs-Aw81os0gMqvDTS1c1A"
+    volumes:
+      - pulsearena_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  pulsearena_data:
+  pulsearena_test_data:
