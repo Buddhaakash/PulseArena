@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🎯 PulseArena
 
 > **Many phones. One room. One pulse.**
@@ -461,3 +462,6 @@ This project is built for a hackathon and released under the [MIT License](LICEN
 ---
 
 <p align="center"><b>PulseArena</b>: because the best experiences happen when everyone is in the room. 🎯</p>
+=======
+# Pulse Arena
+>>>>>>> dfd286dee51e3374916a52b7bcb261c107bca887
