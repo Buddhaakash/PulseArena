@@ -1,0 +1,12 @@
+class: RoomState
+immutable: true
+fields:
+  code: String
+  status: String
+  currentQuestionIndex: int?
+  pulsePrompt: String?
+  players: List<PlayerInfo>
+  currentQuestion: QuizQuestionView?
+  questionActive: bool
+  revealedCorrectIndex: int?
+  pulseCounts: Map<String, int>

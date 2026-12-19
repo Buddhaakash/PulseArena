@@ -1,0 +1,7 @@
+class: QuestionInput
+immutable: true
+fields:
+  prompt: String
+  options: List<String>
+  correctIndex: int
+  durationSeconds: int
