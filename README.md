@@ -1,9 +1,10 @@
-<<<<<<< HEAD
 # 🎯 PulseArena
 
 > **Many phones. One room. One pulse.**
 
 PulseArena turns every phone in a room into a live buzzer, voting pad and scoreboard. A host opens a room, everyone scans a QR code to join, and the whole crowd plays quizzes and reacts to live polls together, in real time.
+
+> **Current status:** Serverpod greeting scaffold is initialized. Room, quiz, and pulse features are planned. Cloud deployment and physical-device testing are pending.
 
 Built for the **"01 · Here, Together"** challenge: *many phones, one shared experience in the same place.*
 
@@ -313,74 +314,45 @@ pulsearena/
 - Serverpod CLI
 - An Android / iOS phone or emulator (a **real phone is recommended**)
 
-### 1. Install the Serverpod CLI
+### Local setup
+
+Install Flutter and the Serverpod CLI, then resolve the workspace dependencies.
 
 ```bash
-dart pub global activate serverpod_cli
+dart install serverpod_cli
+flutter pub get
 ```
 
-### 2. Clone the repository
+From the repository root, start the generated Serverpod development stack.
 
 ```bash
-git clone https://github.com/<your-team>/pulsearena.git
-cd pulsearena
+serverpod start
 ```
 
-### 3. Start the local database
-
-```bash
-cd pulsearena_server
-docker compose up --build --detach
-```
-
-### 4. Generate code and apply migrations
-
-```bash
-serverpod generate
-dart bin/main.dart --apply-migrations
-```
-
-### 5. Run the server
-
-```bash
-dart bin/main.dart
-```
-
-### 6. Run the Flutter app
-
-In a new terminal:
+The generated app supports a server URL override. For a physical phone, use your computer's LAN address and keep both on the same network.
 
 ```bash
 cd pulsearena_flutter
-flutter pub get
-flutter run
+flutter run --dart-define=SERVER_URL=http://192.168.1.10:8080/
 ```
 
-> 💡 **Testing on a real phone?** Change the server URL in the Flutter app's client setup from `localhost` to your computer's local IP (for example `http://192.168.x.x:8080/`) and keep both devices on the same WiFi. For the final demo, use the **Serverpod Cloud URL** instead.
+On Windows, Flutter plugins may require Developer Mode for symlink support. See the [Serverpod installation guide](https://docs.serverpod.dev/installation) for current prerequisites.
 
 ---
 
 ## ☁️ Deploying to Serverpod Cloud
 
-Deploying to Serverpod Cloud is **mandatory** for this hackathon.
+Deploy the server with the official CLI from `pulsearena_server`.
 
-1. Create a Serverpod Cloud account and install the Serverpod Cloud CLI (`scloud`). Follow the official Serverpod Cloud documentation for the latest steps.
-2. Log in and create a project:
-   ```bash
-   scloud auth login
-   ```
-3. Deploy the server from `pulsearena_server`:
-   ```bash
-   scloud deploy
-   ```
-4. Copy the **live URL** and **project ID** from the output.
-5. Update the Flutter client to use the live URL, and **test the live version** on real phones.
-6. Submit the **Cloud link or project ID**.
+```bash
+serverpod cloud launch
+```
 
-> ⚠️ The exact `scloud` commands may change. Always cross-check with the official Serverpod Cloud docs. Deploy a simple hello-world endpoint on **day one**, then redeploy as you build.
+Sign in when prompted, create the project, and choose the plan and database settings with the account owner. The launch command deploys the server. For later releases, run `serverpod cloud deploy`. See the [official deployment guide](https://docs.serverpod.dev/deployments/deploy-to-serverpod-cloud).
 
-**Live backend:** `<paste-your-serverpod-cloud-url-here>`
-**Project ID:** `<paste-project-id-here>`
+**Live backend:** Pending cloud deployment
+
+**Project ID:** Pending cloud deployment
 
 ---
 
@@ -462,6 +434,8 @@ This project is built for a hackathon and released under the [MIT License](LICEN
 ---
 
 <p align="center"><b>PulseArena</b>: because the best experiences happen when everyone is in the room. 🎯</p>
-=======
-# Pulse Arena
->>>>>>> dfd286dee51e3374916a52b7bcb261c107bca887
+
+## Team leader resources
+
+- [Leader runbook and device checklist](docs/leader-runbook.md)
+- [Pitch and demo script](docs/pitch-and-demo.md)

@@ -1,0 +1,27 @@
+﻿.tooling/
+.dart_tool/
+**/.dart_tool/
+**/build/
+**/.flutter-plugins*
+**/config/passwords.yaml
+**/config/passwords.*.yaml
+!**/config/passwords.example.yaml
+.env
+.env.*
+!.env.example
+**/.env
+**/*.jks
+**/key.properties
+**/local.properties
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Serverpod and Flutter generated local files
+.scloud/
+**/.dart_tool/
+**/.idea/
+**/*.iml
+**/.flutter-plugins-dependencies
+**/pubspec_overrides.yaml
