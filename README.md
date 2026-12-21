@@ -4,7 +4,7 @@
 
 PulseArena turns every phone in a room into a live buzzer, voting pad and scoreboard. A host opens a room, everyone scans a QR code to join, and the whole crowd plays quizzes and reacts to live polls together, in real time.
 
-> **Current status:** Serverpod room, quiz, scoring, pulse, and streaming backend MVP is implemented. Flutter integration, cloud deployment, and physical-device testing are pending.
+> **Current status:** The room, quiz, scoring, pulse and streaming backend MVP is implemented in source. The earlier greeting scaffold was deployed to Cloud and tested in Chrome. Redeploy the MVP after integration; Flutter feature integration and physical-device testing remain pending.
 
 Built for the **"01 · Here, Together"** challenge: *many phones, one shared experience in the same place.*
 
@@ -309,9 +309,9 @@ serverpod cloud launch
 
 Sign in when prompted, create the project, and choose the plan and database settings with the account owner. The launch command deploys the server. For later releases, run `serverpod cloud deploy`. See the [official deployment guide](https://docs.serverpod.dev/deployments/deploy-to-serverpod-cloud).
 
-**Live backend:** Pending cloud deployment
+**Live API:** https://pulsearena.api.serverpod.space/ (greeting scaffold until the next deploy)
 
-**Project ID:** Pending cloud deployment
+**Project ID:** pulsearena
 
 ---
 
@@ -377,7 +377,7 @@ dart test
 
 - [ ] Challenge: **01 · Here, Together**
 - [ ] Demo working on **2 or more devices**
-- [ ] Backend deployed on **Serverpod Cloud**
+- [x] Greeting scaffold deployed on **Serverpod Cloud**
 - [ ] Live version tested
 - [ ] Cloud link or project ID submitted
 - [ ] README completed
