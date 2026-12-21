@@ -406,11 +406,11 @@ dart test
 
 | Name | Role |
 |---|---|
-| `<Name 1>` | Team Lead, DevOps, Testing and Pitch |
-| `<Name 2>` | Backend (Serverpod endpoints and streams) |
-| `<Name 3>` | Game Logic and Database |
-| `<Name 4>` | Flutter UI (join, lobby, questions) |
-| `<Name 5>` | Flutter UI (leaderboard, pulse mode, host view) |
+| `<Akash>` | Team Lead, DevOps, Testing and Pitch |
+| `<Shanawaz>` | Backend (Serverpod endpoints and streams) |
+| `<Kaushik>` | Game Logic and Database |
+| `<Ibrahim>` | Flutter UI (join, lobby, questions) |
+| `<Ibrahim>` | Flutter UI (leaderboard, pulse mode, host view) |
 
 ---
 
