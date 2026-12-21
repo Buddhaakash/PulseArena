@@ -4,7 +4,7 @@
 
 PulseArena turns every phone in a room into a live buzzer, voting pad and scoreboard. A host opens a room, everyone scans a QR code to join, and the whole crowd plays quizzes and reacts to live polls together, in real time.
 
-> **Current status:** Serverpod greeting scaffold is initialized. Room, quiz, and pulse features are planned. Cloud deployment and physical-device testing are pending.
+> **Current status:** The room, quiz, scoring, pulse and streaming backend MVP is implemented in source. The earlier greeting scaffold was deployed to Cloud and tested in Chrome. Redeploy the MVP after integration; Flutter feature integration and physical-device testing remain pending.
 
 Built for the **"01 · Here, Together"** challenge: *many phones, one shared experience in the same place.*
 
@@ -96,7 +96,7 @@ There are two modes inside every room:
 | Charts | `fl_chart` |
 | Effects | `confetti` |
 | Version control | Git and GitHub |
-| Local DB | Docker (for Postgres during development) |
+| Local DB | Serverpod embedded PostgreSQL for development and test (Docker Compose is optional) |
 
 ---
 
@@ -136,58 +136,20 @@ There are two modes inside every room:
 
 ## 🗄️ Data Models
 
-Defined in `pulsearena_server/lib/src/*.spy.yaml`.
+Serverpod model files live under `pulsearena_server/lib/src/arena/`.
 
-### Room
-```yaml
-class: Room
-table: room
-fields:
-  code: String
-  status: String          # lobby | quiz | pulse | finished
-  currentQuestion: int?
-```
+| Model | Purpose |
+|---|---|
+| `Room` | Stores the room code, mode, current question, host token, and timer state. |
+| `Player` | Stores a room member, score, and private player token. |
+| `QuizQuestion` | Stores quiz prompts, options, answer key, and duration. |
+| `Answer` | Stores a player's single answer per question and server-calculated score. |
+| `PulseVote` | Stores each player's current reaction so counts survive reconnects. |
+| `RoomCredentials`, `PlayerCredentials`, `RoomState`, `PlayerInfo`, `QuizQuestionView`, `QuestionInput`, `AnswerResult` | Public request and response models generated into the Dart client. |
+| `RoomEvent` | Typed stream event with a `type` and JSON `payload`. |
+| `ArenaException` | Typed error with a stable `code` and user-facing `message`. |
 
-### Player
-```yaml
-class: Player
-table: player
-fields:
-  roomCode: String
-  name: String
-  score: int
-```
-
-### Question
-```yaml
-class: Question
-table: question
-fields:
-  roomCode: String
-  text: String
-  options: List<String>
-  correctIndex: int
-```
-
-### Answer
-```yaml
-class: Answer
-table: answer
-fields:
-  roomCode: String
-  playerId: int
-  questionIndex: int
-  choice: int
-  timeMs: int
-```
-
-### RoomEvent (stream payload, not stored)
-```yaml
-class: RoomEvent
-fields:
-  type: String
-  payload: String         # JSON string
-```
+Database rows containing host/player tokens and correct answers are server-only. The public question view never includes the answer key.
 
 ---
 
@@ -197,37 +159,36 @@ All endpoints live in `RoomEndpoint`.
 
 | Endpoint | Purpose |
 |---|---|
-| `createRoom()` | Generates a unique room code and creates the room |
-| `joinRoom(code, name)` | Adds a player to the room and broadcasts `playerJoined` |
-| `addQuestions(code, questions)` | Host loads the quiz questions |
-| `startQuiz(code)` | Moves the room to quiz mode |
-| `startQuestion(code, index)` | Broadcasts the question to all phones |
-| `submitAnswer(code, playerId, choice, timeMs)` | Records the answer, updates the score, broadcasts `scoreUpdate` |
+| `createRoom()` | Creates a room and returns its code plus the host token |
+| `joinRoom(code, name)` | Adds a player to an active room and returns their player token |
+| `addQuestions(code, hostToken, questions)` | Replaces the lobby quiz questions |
+| `startQuiz(code, hostToken)` | Starts quiz mode from the lobby or pulse mode |
+| `startQuestion(code, hostToken, questionIndex)` | Starts a question and broadcasts its public fields |
+| `submitAnswer(code, playerToken, choice)` | Records one answer; the server checks the timer and scores it |
+| `endQuestion(code, hostToken)` | Closes the active question and reveals the correct option |
 | `getLeaderboard(code)` | Returns the players ranked by score |
-| `startPulse(code, prompt)` | Switches to pulse mode with a prompt |
-| `sendPulse(code, emoji)` | Broadcasts a reaction |
-| `endRoom(code)` | Finishes the session and broadcasts `finished` |
-| `watchRoom(code)` | **Stream** of `RoomEvent`s that every phone listens to |
+| `startPulse(code, hostToken, prompt)` | Switches to pulse mode and resets reaction counts |
+| `sendPulse(code, playerToken, emoji)` | Saves the player's current reaction and broadcasts counts |
+| `endRoom(code, hostToken)` | Finishes the room and broadcasts its final leaderboard |
+| `getRoomState(code)` | Returns a snapshot for new or reconnected clients |
+| `watchRoom(code)` | Streams typed `RoomEvent`s for the room |
 
-Example of the streaming endpoint:
+The host token is returned only by `createRoom`; the player token is returned only by `joinRoom`. Keep each token on its corresponding device and pass it to later host/player actions. Subscribe to `watchRoom(code)` and then call `getRoomState(code)` so a client gets both live updates and the current snapshot.
 
-```dart
-Stream<RoomEvent> watchRoom(Session session, String code) async* {
-  var stream = session.messages.createStream<RoomEvent>('room-$code');
-  await for (var event in stream) {
-    yield event;
-  }
-}
-```
-
-Example of broadcasting from any endpoint:
+Example client setup:
 
 ```dart
-await session.messages.postMessage(
-  'room-$code',
-  RoomEvent(type: 'playerJoined', payload: jsonEncode({'name': name})),
-);
+import 'dart:convert';
+
+final credentials = await client.room.createRoom();
+final eventSubscription = client.room.watchRoom(credentials.code).listen((event) {
+  final payload = jsonDecode(event.payload);
+  // Update the lobby, question, leaderboard, or pulse view by event.type.
+});
+final state = await client.room.getRoomState(credentials.code);
 ```
+
+Call `eventSubscription.cancel()` when leaving the room.
 
 ---
 
@@ -239,8 +200,8 @@ await session.messages.postMessage(
 | `quizStarted` | Host starts quiz mode | `{}` |
 | `questionStarted` | A new question begins | `{ index, text, options, durationSec }` |
 | `scoreUpdate` | Someone answers; scores change | `{ leaderboard: [...] }` |
-| `questionEnded` | Timer ends | `{ correctIndex }` |
-| `pulseStarted` | Host starts a pulse poll | `{ prompt }` |
+| `questionEnded` | Host ends the question | `{ index, correctIndex }` |
+| `pulseStarted` | Host starts a pulse poll | `{ prompt, counts }` |
 | `pulse` | A reaction is sent | `{ emoji, counts: {...} }` |
 | `finished` | Session ends | `{ winner, leaderboard }` |
 
@@ -260,6 +221,7 @@ score = max(100, 1000 - (answerTimeMs / 20))
 - Minimum for any correct answer: **100 points**
 
 The scoring happens **on the server**, so players cannot cheat from their phones.
+Answer time is measured from the server's question start time; clients do not submit a time value. Answers after the configured question duration are rejected, and each player can submit only once per question.
 
 ---
 
@@ -284,11 +246,8 @@ The scoring happens **on the server**, so players cannot cheat from their phones
 ```
 pulsearena/
 ├── pulsearena_server/          # Serverpod backend
-│   ├── lib/src/
-│   │   ├── endpoints/
-│   │   │   └── room_endpoint.dart
-│   │   ├── models/             # *.spy.yaml files
-│   │   └── generated/          # auto-generated
+│   ├── lib/src/arena/          # RoomEndpoint and *.spy.yaml models
+│   ├── lib/src/generated/      # auto-generated server protocol
 │   ├── migrations/
 │   ├── config/
 │   └── docker-compose.yaml
@@ -310,7 +269,7 @@ pulsearena/
 
 - [Flutter SDK](https://docs.flutter.dev/get-started/install)
 - [Dart SDK](https://dart.dev/get-dart) (included with Flutter)
-- [Docker](https://www.docker.com/) (for local PostgreSQL)
+- [Docker Desktop](https://www.docker.com/) (optional; Serverpod 4 uses embedded PostgreSQL for local development)
 - Serverpod CLI
 - An Android / iOS phone or emulator (a **real phone is recommended**)
 
@@ -350,9 +309,9 @@ serverpod cloud launch
 
 Sign in when prompted, create the project, and choose the plan and database settings with the account owner. The launch command deploys the server. For later releases, run `serverpod cloud deploy`. See the [official deployment guide](https://docs.serverpod.dev/deployments/deploy-to-serverpod-cloud).
 
-**Live backend:** Pending cloud deployment
+**Live API:** https://pulsearena.api.serverpod.space/ (greeting scaffold until the next deploy)
 
-**Project ID:** Pending cloud deployment
+**Project ID:** pulsearena
 
 ---
 
@@ -418,7 +377,7 @@ dart test
 
 - [ ] Challenge: **01 · Here, Together**
 - [ ] Demo working on **2 or more devices**
-- [ ] Backend deployed on **Serverpod Cloud**
+- [x] Greeting scaffold deployed on **Serverpod Cloud**
 - [ ] Live version tested
 - [ ] Cloud link or project ID submitted
 - [ ] README completed

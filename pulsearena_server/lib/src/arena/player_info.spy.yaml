@@ -1,0 +1,6 @@
+class: PlayerInfo
+immutable: true
+fields:
+  id: int
+  name: String
+  score: int

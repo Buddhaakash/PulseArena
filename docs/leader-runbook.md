@@ -2,20 +2,20 @@
 
 ## Repository workflow
 
-- Keep `main` deployable. Merge milestone PRs from `dev` into `main`.
-- Branch from `dev` for each task using `feature/<task>`. Open PRs back into `dev`.
-- Require a PR and passing CI on `main`. Require a PR on `dev` where available.
+- Keep `main` deployable. All feature PRs target `main`.
+- Pull the latest `main` and branch from it for each task using `feature/<task>`.
+- Require a PR and passing CI on `main`. Do not push directly to `main`.
 - The backend lead owns `.spy.yaml` changes. Regenerate client and server code after model changes and commit the generated changes together.
 - Review the diff, run CI, check for secrets, and merge small PRs. Assign each blocker an owner before new features.
 - Keep `config/passwords.yaml`, signing keys and tokens out of Git. Store production secrets in Serverpod Cloud.
 
 Kickoff message to share with the team:
 
-> Branch off dev, use one branch per feature, and open PRs into dev. The backend lead owns models. Pull before starting and push small changes often. Never push straight to main.
+> Branch off main, use one branch per feature, and open PRs into main. The backend lead owns models. Pull before starting and push small changes often. Never push straight to main.
 
 ## Daily stand-up
 
-Keep it under ten minutes. Each person shares what is done, what is blocked, and what is next. Review PRs, check the dev build, assign blockers, and record the latest deploy and device test results.
+Keep it under ten minutes. Each person shares what is done, what is blocked, and what is next. Review PRs, check the main build, assign blockers, and record the latest deploy and device test results.
 
 ## Deployment
 

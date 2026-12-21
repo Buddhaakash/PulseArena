@@ -1,0 +1,7 @@
+class: QuizQuestionView
+immutable: true
+fields:
+  questionIndex: int
+  prompt: String
+  options: List<String>
+  durationSeconds: int

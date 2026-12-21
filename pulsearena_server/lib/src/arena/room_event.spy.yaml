@@ -1,0 +1,5 @@
+class: RoomEvent
+immutable: true
+fields:
+  type: String
+  payload: String

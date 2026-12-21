@@ -1,0 +1,7 @@
+class: PulseVote
+serverOnly: true
+table: pulse_vote
+fields:
+  roomId: int
+  playerId: int, unique(per=roomId)
+  emoji: String

@@ -1,0 +1,10 @@
+class: Room
+serverOnly: true
+table: room
+fields:
+  code: String, unique
+  status: String
+  hostToken: String
+  currentQuestionIndex: int?
+  questionStartedAt: DateTime?
+  pulsePrompt: String?

@@ -1,0 +1,10 @@
+class: QuizQuestion
+serverOnly: true
+table: quiz_question
+fields:
+  roomId: int
+  questionIndex: int, unique(per=roomId)
+  prompt: String
+  options: List<String>
+  correctIndex: int
+  durationSeconds: int

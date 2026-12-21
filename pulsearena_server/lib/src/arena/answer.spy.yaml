@@ -1,0 +1,11 @@
+class: Answer
+serverOnly: true
+table: answer
+fields:
+  roomId: int
+  playerId: int
+  questionIndex: int, unique(per=[roomId, playerId])
+  choice: int
+  isCorrect: bool
+  points: int
+  answeredAtMs: int
