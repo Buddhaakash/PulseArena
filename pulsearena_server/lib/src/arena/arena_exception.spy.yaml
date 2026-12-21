@@ -1,0 +1,4 @@
+exception: ArenaException
+fields:
+  code: String
+  message: String

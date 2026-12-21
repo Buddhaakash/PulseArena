@@ -1,2 +1,16 @@
+room:
+  - createRoom:
+  - joinRoom:
+  - addQuestions:
+  - startQuiz:
+  - startQuestion:
+  - submitAnswer:
+  - endQuestion:
+  - getLeaderboard:
+  - startPulse:
+  - sendPulse:
+  - endRoom:
+  - getRoomState:
+  - watchRoom:
 greeting:
   - hello:

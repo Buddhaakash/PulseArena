@@ -1,0 +1,6 @@
+class: AnswerResult
+immutable: true
+fields:
+  isCorrect: bool
+  points: int
+  totalScore: int

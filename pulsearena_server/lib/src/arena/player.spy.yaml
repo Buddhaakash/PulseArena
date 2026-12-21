@@ -1,0 +1,8 @@
+class: Player
+serverOnly: true
+table: player
+fields:
+  roomId: int
+  name: String
+  score: int, default=0
+  sessionToken: String, unique
