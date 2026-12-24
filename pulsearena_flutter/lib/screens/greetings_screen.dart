@@ -1,124 +1,159 @@
-// Serverpod's Flutter packages still build on package:flutter/material.dart.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../client.dart';
+import '../protocol.dart';
+import '../shared/navigation.dart';
+import '../shared/theme.dart';
+import '../shared/widgets.dart';
+import 'home_screen.dart';
 
 class GreetingsScreen extends StatefulWidget {
-  final Future<void> Function()? onSignOut;
-  const GreetingsScreen({super.key, this.onSignOut});
-
+  const GreetingsScreen({super.key});
   @override
   State<GreetingsScreen> createState() => _GreetingsScreenState();
 }
 
 class _GreetingsScreenState extends State<GreetingsScreen> {
-  /// Holds the last result or null if no result exists yet.
-  String? _resultMessage;
+  final _url = TextEditingController(text: kDefaultServerUrl);
+  bool _demo = true;
+  bool _busy = false;
+  String? _message;
+  String? _error;
 
-  /// Holds the last error message that we've received from the server or null
-  /// if no error exists yet.
-  String? _errorMessage;
+  @override
+  void dispose() {
+    _url.dispose();
+    super.dispose();
+  }
 
-  final _textEditingController = TextEditingController();
-
-  /// Calls the `hello` method of the `greeting` endpoint. Will set either the
-  /// `_resultMessage` or `_errorMessage` field, depending on if the call
-  /// is successful.
-  void _callHello() async {
+  Future<void> _connect() async {
+    final url = _url.text.trim();
+    final normalized = url.contains('://') ? url : 'http://$url';
+    final uri = Uri.tryParse(normalized);
+    if (!_demo &&
+        (uri == null ||
+            !uri.hasAuthority ||
+            !['http', 'https'].contains(uri.scheme))) {
+      setState(() => _error = 'Enter a valid server URL.');
+      return;
+    }
+    ServerClient.instance
+      ..useDemo = _demo
+      ..baseUrl = normalized.replaceFirst(RegExp(r'/+$'), '');
+    setState(() {
+      _busy = true;
+      _error = null;
+      _message = null;
+    });
     try {
-      final result = await client.greeting.hello(_textEditingController.text);
-      setState(() {
-        _errorMessage = null;
-        _resultMessage = result.message;
-      });
+      final message = await kProtocol.greeting();
+      if (mounted) setState(() => _message = message);
     } catch (e) {
-      setState(() {
-        _errorMessage = '$e';
-      });
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          if (widget.onSignOut != null) ...[
-            const Text('You are connected'),
-            ElevatedButton(
-              onPressed: widget.onSignOut,
-              child: const Text('Sign out'),
-            ),
-          ],
-          const SizedBox(height: 32),
-          TextField(
-            controller: _textEditingController,
-            onSubmitted: (_) => _callHello(),
-            decoration: InputDecoration(
-              hintText: 'Enter your name',
-              border: const OutlineInputBorder(),
-              suffixIcon: IconButton(
-                onPressed: _callHello,
-                icon: const Icon(Icons.send),
+  Widget build(BuildContext context) => PulseBackground(
+    child: LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - 48).clamp(0.0, double.infinity),
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const FadeSlideIn(child: PulseLogo(size: 92)),
+                  const SizedBox(height: 24),
+                  if (_message != null) ...[
+                    FadeSlideIn(
+                      child: Text(
+                        _message!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    GradientButton(
+                      label: 'Continue',
+                      onPressed: () => replaceWith(context, const HomeScreen()),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() => _message = null),
+                      child: const Text('Change connection'),
+                    ),
+                  ] else ...[
+                    const Text(
+                      'Choose how to connect',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment(value: true, label: Text('Demo')),
+                        ButtonSegment(value: false, label: Text('Server')),
+                      ],
+                      selected: {_demo},
+                      onSelectionChanged: _busy
+                          ? null
+                          : (value) => setState(() {
+                              _demo = value.first;
+                              _error = null;
+                            }),
+                    ),
+                    const SizedBox(height: 16),
+                    if (!_demo) ...[
+                      TextField(
+                        controller: _url,
+                        decoration: const InputDecoration(
+                          labelText: 'Server URL',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Android emulator: 10.0.2.2:8080. On a phone, use your computer’s LAN address.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: PA.muted, fontSize: 12),
+                      ),
+                    ] else
+                      const Text(
+                        'Try the quiz flow on this device.',
+                        style: TextStyle(color: PA.muted),
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: PA.red),
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    if (_busy)
+                      const CircularProgressIndicator()
+                    else
+                      GradientButton(label: 'Connect', onPressed: _connect),
+                  ],
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          ResultDisplay(
-            resultMessage: _resultMessage,
-            errorMessage: _errorMessage,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// ResultDisplays shows the result of the call. Either the returned result
-/// from the `example.greeting` endpoint method or an error message.
-class ResultDisplay extends StatelessWidget {
-  final String? resultMessage;
-  final String? errorMessage;
-
-  const ResultDisplay({super.key, this.resultMessage, this.errorMessage});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    String text;
-    Color backgroundColor;
-    Color foregroundColor;
-    if (errorMessage != null) {
-      backgroundColor = colors.errorContainer;
-      foregroundColor = colors.onErrorContainer;
-      text = errorMessage!;
-    } else if (resultMessage != null) {
-      backgroundColor = colors.primaryContainer;
-      foregroundColor = colors.onPrimaryContainer;
-      text = resultMessage!;
-    } else {
-      backgroundColor = colors.surfaceContainerHighest;
-      foregroundColor = colors.onSurfaceVariant;
-      text = 'No server response yet.';
-    }
-
-    return Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      // Reuses the text field's border so the shape and width always match.
-      decoration: ShapeDecoration(
-        color: backgroundColor,
-        shape: OutlineInputBorder(
-          borderSide: BorderSide(color: foregroundColor),
         ),
       ),
-      child: Center(
-        child: Text(text, style: TextStyle(color: foregroundColor)),
-      ),
-    );
-  }
+    ),
+  );
 }
