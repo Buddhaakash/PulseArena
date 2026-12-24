@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material_ui.dart';
 
 import 'screens/greetings_screen.dart';
 import 'shared/theme.dart';
