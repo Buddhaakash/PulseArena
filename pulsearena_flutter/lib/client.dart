@@ -1,29 +1,77 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:pulsearena_client/pulsearena_client.dart';
-import 'package:serverpod_flutter/serverpod_flutter.dart';
+import 'package:http/http.dart' as http;
 
-// When you are running the app on a physical device, you need to set the
-// server URL to the IP address of your computer. You can find the IP
-// address by running `ipconfig` on Windows or `ifconfig` on Mac/Linux.
-//
-// You can set the variable when running or building your app like this:
-// E.g. `flutter run --dart-define=SERVER_URL=https://api.example.com/`.
-//
-// Otherwise, the server URL is fetched from the assets/config.json file or
-// defaults to http://$localhost:8080/ if not found.
-final serverUrl = getServerUrl();
+import 'demo/demo_backend.dart';
 
-/// Sets up a global client object that can be used to talk to the server from
-/// anywhere in our app. The client is generated from your server code
-/// and is set up to connect to a Serverpod running on a local server on
-/// the default port. You will need to modify this to connect to staging or
-/// production servers.
-/// In a larger app, you may want to use the dependency injection of your choice
-/// instead of using a global client object. This is just a simple example.
-late final Client client;
+const kDefaultServerUrl = 'http://10.0.2.2:8080';
 
-Future<void> initializeClient() async {
-  client = Client(await serverUrl)
-    ..connectivityMonitor = FlutterConnectivityMonitor();
+class ServerException implements Exception {
+  final String message;
+  const ServerException(this.message);
+  @override
+  String toString() => message;
+}
+
+/// The only transport used by the protocol. Demo mode stays on this device.
+class ServerClient {
+  ServerClient._();
+  static final instance = ServerClient._();
+  String baseUrl = kDefaultServerUrl;
+  bool useDemo = true;
+  final _demo = DemoBackend();
+
+  Future<Map<String, dynamic>> get(String path) => _request('GET', path);
+  Future<Map<String, dynamic>> post(
+    String path, [
+    Map<String, dynamic>? body,
+  ]) => _request('POST', path, body ?? {});
+  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) =>
+      _request('PUT', path, body);
+
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
+  ]) async {
+    if (useDemo) {
+      try {
+        return _demo.request(method, path, body ?? {});
+      } on StateError catch (e) {
+        throw ServerException(e.message);
+      }
+    }
+    try {
+      final uri = Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+$'), '')}$path');
+      final request = http.Request(method, uri)
+        ..headers['Content-Type'] = 'application/json';
+      if (body != null) request.body = jsonEncode(body);
+      final response = await http.Response.fromStream(
+        await request.send().timeout(const Duration(seconds: 8)),
+      ).timeout(const Duration(seconds: 8));
+      final decoded = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const ServerException('Invalid response from the server');
+      }
+      if (response.statusCode >= 400) {
+        throw ServerException(
+          decoded['error']?.toString() ?? 'Server error ${response.statusCode}',
+        );
+      }
+      return decoded;
+    } on ServerException {
+      rethrow;
+    } on TimeoutException {
+      throw const ServerException('The server took too long to respond');
+    } on FormatException {
+      throw const ServerException('Invalid response from the server');
+    } catch (_) {
+      throw const ServerException(
+        'Cannot reach the server. Check the URL and connection.',
+      );
+    }
+  }
 }
