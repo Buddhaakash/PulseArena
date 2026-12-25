@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-
-import '../game_state.dart';
-import '../models/player_info.dart';
+import 'game_state.dart';
+import 'player_info.dart';
 import 'settings_screen.dart';
-import '../shared/navigation.dart';
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
-import '../widgets/confetti_overlay.dart';
+import 'navigation.dart';
+import 'interactions.dart';
+import 'theme.dart';
+import 'widgets.dart';
+import 'confetti_overlay.dart';
 
 class FinalResultsScreen extends StatelessWidget {
   final int rank;
