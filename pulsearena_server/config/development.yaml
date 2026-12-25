@@ -20,6 +20,12 @@ insightsServer:
   publicPort: 8081
   publicScheme: http
 
+webServer:
+  port: 8082
+  publicHost: localhost
+  publicPort: 8082
+  publicScheme: http
+
 
 # This is the database setup for your server.
 database:
