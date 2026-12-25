@@ -36,8 +36,10 @@ config/test.yaml
 !lib/src/generated/**
 
 # Opting out of ignoring web files.
+!web/
 !web/**
+!web/app/
+!web/app/**
 
 # Opting out of ignoring the .scloud directory.
 !.scloud/**
-/web/app/

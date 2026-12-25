@@ -4,7 +4,7 @@
 
 PulseArena turns every phone in a room into a live buzzer, voting pad and scoreboard. A host opens a room, everyone scans a QR code to join, and the whole crowd plays quizzes and reacts to live polls together, in real time.
 
-> **Current status:** The room, quiz, scoring, pulse and streaming backend MVP is implemented in source. The earlier greeting scaffold was deployed to Cloud and tested in Chrome. Redeploy the MVP after integration; Flutter feature integration and physical-device testing remain pending.
+> **Current status:** The Flutter app connects to the Serverpod room, quiz, scoring, pulse and streaming backend. Physical-device testing remains part of demo preparation.
 
 Built for the **"01 · Here, Together"** challenge: *many phones, one shared experience in the same place.*
 
@@ -301,15 +301,19 @@ On Windows, Flutter plugins may require Developer Mode for symlink support. See 
 
 ## ☁️ Deploying to Serverpod Cloud
 
-Deploy the server with the official CLI from `pulsearena_server`.
+From the repository root, install dependencies and then deploy from the server directory.
 
 ```bash
-serverpod cloud launch
+dart pub get
+cd pulsearena_server
+scloud deploy --wet-run
+scloud deploy
 ```
 
-Sign in when prompted, create the project, and choose the plan and database settings with the account owner. The launch command deploys the server. For later releases, run `serverpod cloud deploy`. See the [official deployment guide](https://docs.serverpod.dev/deployments/deploy-to-serverpod-cloud).
+The pre-deploy hook generates the Serverpod client and builds Flutter web into `web/app`. Install Flutter and the Serverpod CLIs first, and sign in with `scloud auth login` if needed. The wet run checks the archive without publishing. Use `serverpod cloud launch` only when creating or linking a project. See the [official deployment guide](https://docs.serverpod.dev/cloud/concepts/deployments).
 
-**Live API:** https://pulsearena.api.serverpod.space/ (greeting scaffold until the next deploy)
+- **Web app:** https://pulsearena.serverpod.space/
+- **API:** https://pulsearena.api.serverpod.space/
 
 **Project ID:** pulsearena
 
