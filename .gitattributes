@@ -1,0 +1,9 @@
+# Keep generated Serverpod files stable across Windows and Unix.
+pulsearena_client/lib/src/protocol/** text eol=lf
+pulsearena_server/lib/src/generated/** text eol=lf
+pulsearena_server/test/integration/test_tools/** text eol=lf
+
+# Flutter plugin registrants are generated with LF endings.
+pulsearena_flutter/**/generated_plugin_registrant.* text eol=lf
+pulsearena_flutter/**/generated_plugins.cmake text eol=lf
+pulsearena_flutter/macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
