@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import 'game_rules.dart';
 
 /// Room, quiz, scoring, and live pulse operations for PulseArena.
 class RoomEndpoint extends Endpoint {
@@ -246,40 +247,59 @@ class RoomEndpoint extends Endpoint {
     String playerToken,
     int choice,
   ) async {
-    final room = await _requireRoom(session, code);
-    final player = await _requirePlayer(session, room, playerToken);
-    final questionIndex = room.currentQuestionIndex;
-    final startedAt = room.questionStartedAt;
-    if (room.status != 'quiz' || questionIndex == null || startedAt == null) {
-      throw ArenaException(
-        code: 'no_active_question',
-        message: 'There is no active question to answer.',
+    // Lock the room so concurrent submissions cannot overwrite scores or
+    // insert duplicate answers, even across server instances.
+    final (result, roomCode) = await session.db.transaction((
+      transaction,
+    ) async {
+      final room = await _requireRoom(
+        session,
+        code,
+        transaction: transaction,
+        lockMode: LockMode.forUpdate,
       );
-    }
-
-    final question = await _requireQuestion(session, room.id!, questionIndex);
-    if (choice < 0 || choice >= question.options.length) {
-      throw ArenaException(
-        code: 'invalid_choice',
-        message: 'Choose one of the available answer options.',
+      final player = await _requirePlayer(
+        session,
+        room,
+        playerToken,
+        transaction: transaction,
       );
-    }
+      final questionIndex = room.currentQuestionIndex;
+      final startedAt = room.questionStartedAt;
+      if (room.status != 'quiz' || questionIndex == null || startedAt == null) {
+        throw ArenaException(
+          code: 'no_active_question',
+          message: 'There is no active question to answer.',
+        );
+      }
 
-    final answerTimeMs = max(
-      0,
-      DateTime.now().toUtc().difference(startedAt).inMilliseconds,
-    );
-    if (answerTimeMs >
-        question.durationSeconds * Duration.millisecondsPerSecond) {
-      throw ArenaException(
-        code: 'question_closed',
-        message: 'The time to answer this question has expired.',
+      final question = await _requireQuestion(
+        session,
+        room.id!,
+        questionIndex,
+        transaction: transaction,
       );
-    }
-    final isCorrect = choice == question.correctIndex;
-    final points = isCorrect ? max(100, 1000 - answerTimeMs ~/ 20) : 0;
+      if (choice < 0 || choice >= question.options.length) {
+        throw ArenaException(
+          code: 'invalid_choice',
+          message: 'Choose one of the available answer options.',
+        );
+      }
 
-    final result = await session.db.transaction((transaction) async {
+      final elapsedMs = DateTime.now()
+          .toUtc()
+          .difference(startedAt)
+          .inMilliseconds;
+      if (!GameRules.isWithinTime(
+        elapsedMs: elapsedMs,
+        durationSeconds: question.durationSeconds,
+      )) {
+        throw ArenaException(
+          code: 'question_closed',
+          message: 'The time to answer this question has expired.',
+        );
+      }
+
       final previousAnswer = await Answer.db.findFirstRow(
         session,
         where: (row) =>
@@ -295,6 +315,8 @@ class RoomEndpoint extends Endpoint {
         );
       }
 
+      final isCorrect = choice == question.correctIndex;
+      final points = GameRules.score(correct: isCorrect, elapsedMs: elapsedMs);
       await Answer.db.insertRow(
         session,
         Answer(
@@ -304,26 +326,28 @@ class RoomEndpoint extends Endpoint {
           choice: choice,
           isCorrect: isCorrect,
           points: points,
-          answeredAtMs: answerTimeMs,
+          answeredAtMs: elapsedMs,
         ),
         transaction: transaction,
       );
-
       player.score += points;
       final updatedPlayer = await Player.db.updateRow(
         session,
         player,
         transaction: transaction,
       );
-      return AnswerResult(
-        isCorrect: isCorrect,
-        points: points,
-        totalScore: updatedPlayer.score,
+      return (
+        AnswerResult(
+          isCorrect: isCorrect,
+          points: points,
+          totalScore: updatedPlayer.score,
+        ),
+        room.code,
       );
     });
 
-    final leaderboard = await getLeaderboard(session, room.code);
-    await _broadcast(session, room.code, 'scoreUpdate', {
+    final leaderboard = await getLeaderboard(session, roomCode);
+    await _broadcast(session, roomCode, 'scoreUpdate', {
       'leaderboard': leaderboard
           .map(
             (entry) => {
@@ -508,7 +532,12 @@ class RoomEndpoint extends Endpoint {
     yield* session.messages.createStream<RoomEvent>(_channel(room.code));
   }
 
-  Future<Room> _requireRoom(Session session, String code) async {
+  Future<Room> _requireRoom(
+    Session session,
+    String code, {
+    Transaction? transaction,
+    LockMode? lockMode,
+  }) async {
     final normalizedCode = code.trim().toUpperCase();
     if (normalizedCode.length != 5 ||
         normalizedCode
@@ -522,6 +551,8 @@ class RoomEndpoint extends Endpoint {
     final room = await Room.db.findFirstRow(
       session,
       where: (row) => row.code.equals(normalizedCode),
+      transaction: transaction,
+      lockMode: lockMode,
     );
     if (room == null) {
       throw ArenaException(
@@ -550,8 +581,9 @@ class RoomEndpoint extends Endpoint {
   Future<Player> _requirePlayer(
     Session session,
     Room room,
-    String playerToken,
-  ) async {
+    String playerToken, {
+    Transaction? transaction,
+  }) async {
     if (playerToken.isEmpty) {
       throw ArenaException(
         code: 'player_access_denied',
@@ -561,6 +593,7 @@ class RoomEndpoint extends Endpoint {
     final player = await Player.db.findFirstRow(
       session,
       where: (row) => row.sessionToken.equals(playerToken),
+      transaction: transaction,
     );
     if (player == null || player.roomId != room.id) {
       throw ArenaException(
@@ -574,12 +607,14 @@ class RoomEndpoint extends Endpoint {
   Future<QuizQuestion> _requireQuestion(
     Session session,
     int roomId,
-    int questionIndex,
-  ) async {
+    int questionIndex, {
+    Transaction? transaction,
+  }) async {
     final question = await QuizQuestion.db.findFirstRow(
       session,
       where: (row) =>
           row.roomId.equals(roomId) & row.questionIndex.equals(questionIndex),
+      transaction: transaction,
     );
     if (question == null) {
       throw ArenaException(
