@@ -3,8 +3,9 @@
 **Many phones. One room. One pulse.**
 
 PulseArena is a real-time quiz and reaction app for people sharing a classroom, event, or meeting. A host creates a room, players join by code or QR, and everyone sees room updates as the session progresses.
+## Live Demo
 
-Built for the **01 · Here, Together** challenge.
+🚀 Check out the working project here:
 
 ## Open the project
 
@@ -149,9 +150,8 @@ The pre-deploy hooks generate the protocol and build Flutter web into `web/app`.
 
 | Name | Role |
 |---|---|
-| Akash | Team lead, DevOps, testing and pitch |
+| Akash | Team lead, DevOps, testing ,pitch,Game logic and database  |
 | Shanawaz | Backend, Serverpod endpoints and streams |
-| Kaushik | Game logic and database |
 | Ibrahim | Flutter UI, join, lobby and questions |
 | Ibrahim | Flutter UI, leaderboard, pulse and host view |
 
