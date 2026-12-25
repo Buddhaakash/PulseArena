@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'arena_screens.dart';
 import 'arena_session.dart';
+import 'settings.dart';
 import 'theme.dart';
 
-void main() => runApp(const PulseArenaApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await AppSettings.load();
+  } catch (_) {
+    // Keep the default setting if platform storage is unavailable.
+  }
+  runApp(const PulseArenaApp());
+}
 
 class PulseArenaApp extends StatefulWidget {
   const PulseArenaApp({super.key, this.session});

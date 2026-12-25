@@ -14,6 +14,19 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _saving = false;
+
+  Future<void> _setFeedback(bool enabled) async {
+    setState(() => _saving = true);
+    try {
+      await AppSettings.setFeedbackEnabled(enabled);
+    } catch (error) {
+      if (mounted) showError(context, error);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => PulseBackground(
     appBar: paBar('Settings'),
@@ -35,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Answer feedback'),
             subtitle: const Text('Sound and vibration when submitting'),
             value: AppSettings.feedbackEnabled,
-            onChanged: (v) => setState(() => AppSettings.feedbackEnabled = v),
+            onChanged: _saving ? null : _setFeedback,
           ),
         ),
         Card(

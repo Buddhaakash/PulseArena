@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'student_profile.dart';
-import 'protocol.dart';
+import 'local_profile_store.dart';
 import 'navigation.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -43,7 +43,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     setState(() => _busy = true);
     try {
-      await kProtocol.saveProfile({
+      await LocalProfileStore.save({
         'name': _name.text.trim(),
         'college': _college.text.trim(),
         'branch': _branch.text.trim(),

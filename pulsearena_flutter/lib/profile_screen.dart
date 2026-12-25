@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'student_profile.dart';
-import 'protocol.dart';
+import 'local_profile_store.dart';
 import 'edit_profile_screen.dart';
 import 'navigation.dart';
 import 'theme.dart';
@@ -14,9 +14,14 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late Future<StudentProfile> _future = kProtocol.fetchProfile();
+  late Future<StudentProfile> _future = LocalProfileStore.load();
 
-  void _reload() => setState(() => _future = kProtocol.fetchProfile());
+  void _reload() {
+    final future = LocalProfileStore.load();
+    setState(() {
+      _future = future;
+    });
+  }
 
   Future<void> _edit(StudentProfile p) async {
     final saved = await pushAnimated<bool>(
@@ -37,25 +42,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const Spacer(),
           Flexible(
             child: Text(
-              value,
+              value.isEmpty ? '—' : value,
               textAlign: TextAlign.right,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _stat(String value, String label) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          Text(label, style: const TextStyle(fontSize: 12, color: PA.muted)),
         ],
       ),
     );
@@ -116,6 +107,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+              Text(
+                'Student information',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               FadeSlideIn(
                 delayMs: 150,
                 child: Container(
@@ -142,17 +137,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              FadeSlideIn(
-                delayMs: 250,
-                child: PulseCard(
-                  child: Row(
-                    children: [
-                      _stat('${p.quizzesPlayed}', 'Quizzes'),
-                      _stat('${p.bestScore}', 'Best score'),
-                    ],
-                  ),
-                ),
-              ),
               const SizedBox(height: 24),
               FadeSlideIn(
                 delayMs: 350,
