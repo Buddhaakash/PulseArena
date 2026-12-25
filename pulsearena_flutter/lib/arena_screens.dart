@@ -1,10 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pulsearena_client/pulsearena_client.dart' as pod;
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'arena_session.dart';
+import 'local_profile_store.dart';
 import 'navigation.dart' show paBar;
+import 'profile_screen.dart';
 import 'qr_scanner_screen.dart';
+import 'settings.dart';
+import 'settings_screen.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -68,6 +75,31 @@ class ArenaHome extends StatelessWidget {
                   icon: const Icon(Icons.login),
                   label: const Text('Join room'),
                 ),
+                const SizedBox(height: 24),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ProfileScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.person_outline),
+                      label: const Text('Student profile'),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.settings_outlined),
+                      label: const Text('Settings'),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -88,6 +120,23 @@ class _ArenaJoinScreenState extends State<ArenaJoinScreen> {
   final _code = TextEditingController();
   final _name = TextEditingController();
   String? _validation;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadName();
+  }
+
+  Future<void> _loadName() async {
+    try {
+      final profile = await LocalProfileStore.load();
+      if (mounted && _name.text.isEmpty && profile.name != 'Student') {
+        _name.text = profile.name;
+      }
+    } catch (_) {
+      // Joining remains available if local storage is unavailable.
+    }
+  }
 
   @override
   void dispose() {
@@ -523,7 +572,12 @@ class ArenaRoomScreen extends StatelessWidget {
                               !room.questionActive ||
                               answer != null
                           ? null
-                          : () => session.submitAnswer(i),
+                          : () {
+                              if (AppSettings.feedbackEnabled) {
+                                unawaited(_answerFeedback());
+                              }
+                              session.submitAnswer(i);
+                            },
                       child: Text(question.options[i]),
                     ),
                   ),
@@ -611,5 +665,14 @@ class ArenaRoomScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> _answerFeedback() async {
+  try {
+    await SystemSound.play(SystemSoundType.click);
+    await HapticFeedback.selectionClick();
+  } catch (_) {
+    // Feedback is optional and may be unavailable on some platforms.
   }
 }

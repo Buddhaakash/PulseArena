@@ -36,6 +36,7 @@ dependencies:
     path: ../pulsearena_client
   qr_flutter: ^4.1.0
   serverpod_flutter: 4.2.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   # Used for agents to drive the app through the Dart MCP
