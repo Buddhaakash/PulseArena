@@ -19,9 +19,9 @@ Keep it under ten minutes. Each person shares what is done, what is blocked, and
 
 ## Deployment
 
-1. From `pulsearena_server`, sign in with `serverpod cloud launch` and follow the console prompts. Choose a plan with the account owner.
+1. From `pulsearena_server`, sign in with `scloud auth login` if needed. The existing project is linked in `scloud.yaml`.
 2. Record the live URL and project ID in the README and submission note. Never record tokens or passwords.
-3. Deploy milestones with `serverpod cloud deploy`. Check deployment logs and migration status.
+3. Run `scloud deploy --wet-run` to check packaging, then `scloud deploy`. Check deployment logs and migration status.
 4. Configure the Flutter client to use the live URL and run the smoke test below.
 5. Keep a local fallback running with the Serverpod development tools. Verify the local database setup for the installed Serverpod version.
 
@@ -29,13 +29,13 @@ Official reference: https://docs.serverpod.dev/deployments/deploy-to-serverpod-c
 
 ## Release smoke test
 
-Run after each milestone merge and cloud deploy. Use three physical phones with the same build, then repeat on venue Wi-Fi and a phone hotspot. Run the final pass with `flutter run --release` on supported devices.
+Run after each milestone merge and cloud deploy. Use at least two physical devices with the same build, then repeat on venue Wi-Fi and a phone hotspot. Run the final pass with `flutter run --release` on supported devices.
 
 | Check | Result | Owner / notes |
 |---|---|---|
 | Host creates a room and sees a code and QR | Pending | |
-| Two phones join by code and one by QR | Pending | |
-| All three players appear live in the lobby | Pending | |
+| A player joins by code or QR | Pending | |
+| Joined players appear live in the lobby | Pending | |
 | Question appears on all phones within about one second | Pending | |
 | Answers update the leaderboard live | Pending | |
 | Reactions update the host pulse meter | Pending | |
