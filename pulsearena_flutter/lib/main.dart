@@ -9,7 +9,6 @@ void main() => runApp(const PulseArenaApp());
 class PulseArenaApp extends StatefulWidget {
   const PulseArenaApp({super.key, this.session});
 
-  /// An optional session for widget tests.
   final ArenaSession? session;
 
   @override
@@ -29,13 +28,17 @@ class _PulseArenaAppState extends State<PulseArenaApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _session.refresh();
+    if (state == AppLifecycleState.resumed) {
+      _session.refresh();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    if (widget.session == null) _session.dispose();
+    if (widget.session == null) {
+      _session.dispose();
+    }
     super.dispose();
   }
 
@@ -54,7 +57,7 @@ class _PulseArenaAppState extends State<PulseArenaApp>
             primary: PA.purple,
             secondary: PA.violet,
           ),
-          appBarTheme: const AppBarTheme(
+          appBarTheme: const AppBarThemeData(
             backgroundColor: Colors.black,
             surfaceTintColor: Colors.transparent,
             foregroundColor: Colors.white,
