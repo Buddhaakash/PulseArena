@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 
-import '../client.dart';
-import '../protocol.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'client.dart';
+import 'protocol.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 import 'home_screen.dart';
 
 class GreetingsScreen extends StatefulWidget {
