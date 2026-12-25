@@ -1,8 +1,8 @@
-import 'package:flutter/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import 'screens/greetings_screen.dart';
-import 'shared/theme.dart';
-import 'providers/session_provider.dart';
+import 'greetings_screen.dart';
+import 'theme.dart';
+import 'session_provider.dart';
 
 void main() => runApp(const PulseArenaApp());
 

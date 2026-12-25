@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../client.dart';
-import '../game_state.dart';
-import '../models/room_state.dart';
-import '../protocol.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
-import '../widgets/quiz_question_view.dart';
+import 'client.dart';
+import 'game_state.dart';
+import 'room_state.dart';
+import 'protocol.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
+import 'quiz_question_view.dart';
 import 'host_view_screen.dart';
 import 'pulse_mode_screen.dart';
 

@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../models/room_state.dart';
-import '../protocol.dart';
-import '../shared/navigation.dart';
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'game_state.dart';
+import 'room_state.dart';
+import 'protocol.dart';
+import 'navigation.dart';
+import 'interactions.dart';
+import 'theme.dart';
+import 'widgets.dart';
 import 'final_results_screen.dart';
 import 'personal_score_screen.dart';
 

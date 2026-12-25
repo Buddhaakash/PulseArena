@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../settings.dart';
-import '../screens/host_view_screen.dart';
-import '../screens/pulse_mode_screen.dart';
-import '../screens/leaderboard_screen.dart';
-import '../game_state.dart';
-import '../models/quiz.dart';
-import '../protocol.dart';
-import '../screens/result_screen.dart';
-import '../shared/navigation.dart';
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'settings.dart';
+import 'host_view_screen.dart';
+import 'pulse_mode_screen.dart';
+import 'leaderboard_screen.dart';
+import 'game_state.dart';
+import 'quiz.dart';
+import 'protocol.dart';
+import 'result_screen.dart';
+import 'navigation.dart';
+import 'interactions.dart';
+import 'theme.dart';
+import 'widgets.dart';
 import 'question_input.dart';
 
 class QuizQuestionView extends StatefulWidget {

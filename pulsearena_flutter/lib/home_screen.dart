@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'join_room_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 import 'subject_select_screen.dart';
 import 'use_cases_screen.dart';
-import '../shared/interactions.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'interactions.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

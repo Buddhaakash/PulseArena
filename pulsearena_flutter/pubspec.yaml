@@ -30,8 +30,11 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^8.1.0
+  http: ^1.7.0
+  mobile_scanner: ^7.5.1
   pulsearena_client:
     path: ../pulsearena_client
+  qr_flutter: ^4.1.0
   serverpod_flutter: 4.2.0
 
 dev_dependencies:

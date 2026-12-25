@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../models/pulse_state.dart';
-import '../models/room_state.dart';
-import '../protocol.dart';
-import '../providers/session_provider.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
-import '../shared/navigation.dart';
-import '../widgets/room_qr_card.dart';
-import '../widgets/pulse_results_chart.dart';
+import 'game_state.dart';
+import 'pulse_state.dart';
+import 'room_state.dart';
+import 'protocol.dart';
+import 'session_provider.dart';
+import 'theme.dart';
+import 'widgets.dart';
+import 'navigation.dart';
+import 'room_qr_card.dart';
+import 'pulse_results_chart.dart';
 
 /// Large, readable room display for a shared screen or projector.
 class ProjectorScreen extends StatefulWidget {

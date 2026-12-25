@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../models/quiz.dart';
+import 'quiz.dart';
 
 /// App-wide session state. Screens can listen through [SessionScope].
 class SessionController extends ChangeNotifier {

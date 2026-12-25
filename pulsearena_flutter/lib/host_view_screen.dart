@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../models/room_state.dart';
-import '../protocol.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
-import '../widgets/quiz_question_view.dart';
+import 'game_state.dart';
+import 'room_state.dart';
+import 'protocol.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
+import 'quiz_question_view.dart';
 import 'leaderboard_screen.dart';
 import 'pulse_mode_screen.dart';
 import 'projector_screen.dart';
-import '../providers/session_provider.dart';
-import '../widgets/room_qr_card.dart';
+import 'session_provider.dart';
+import 'room_qr_card.dart';
 
 /// Host controls for the current room. Open from the lobby or a paused quiz.
 class HostViewScreen extends StatefulWidget {

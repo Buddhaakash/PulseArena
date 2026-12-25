@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'interactions.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class QuestionInput extends StatelessWidget {
   final List<String> options;
