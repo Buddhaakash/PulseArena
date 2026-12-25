@@ -31,8 +31,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                     onDetect: (capture) {
                       if (_found) return;
                       for (final barcode in capture.barcodes) {
-                        final code = barcode.rawValue?.trim() ?? '';
-                        if (RegExp(r'^\d{4}$').hasMatch(code)) {
+                        final code =
+                            barcode.rawValue?.trim().toUpperCase() ?? '';
+                        if (RegExp(r'^[A-Z2-9]{5}$').hasMatch(code)) {
                           _found = true;
                           Navigator.of(context).pop(code);
                           return;

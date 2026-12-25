@@ -1,184 +1,63 @@
 # PulseArena Flutter
 
-PulseArena is an interactive quiz application built with Flutter. It allows hosts and students to participate in quizzes, track scores, and interact through live polls.
+The app connects to the Serverpod room endpoint using the generated
+`pulsearena_client` package. The default API is
+`https://pulsearena.api.serverpod.space/`.
 
-## Features
+## Run
 
-- Host and join quiz rooms
-- Join rooms using room codes or QR codes
-- Timed multiple-choice questions
-- Instant answer feedback and explanations
-- Leaderboards and personal scores
-- Live polls and mood checks
-- Student profiles
-- Host controls for pausing and resuming quizzes
-- Demo mode for offline, single-device testing
-- Dark theme with purple accents
+From the repository root, run:
 
-## Technologies
-
-- Flutter
-- Dart
-- HTTP
-- Mobile Scanner
-- QR Flutter
-- Serverpod
-
-## Requirements
-
-- Flutter 3.44.4 or compatible
-- Dart 3.12.2 or compatible
-- Git
-- Android Studio or VS Code
-
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Buddhaakash/PulseArena.git
-cd PulseArena
-```
-
-### 2. Open the Flutter project
-
-```bash
-cd pulsearena_flutter
-```
-
-### 3. Install dependencies
-
-```bash
+```cmd
 flutter pub get
-```
-
-### 4. Run the application
-
-```bash
-flutter run
-```
-
-For Chrome:
-
-```bash
+cd pulsearena_flutter
 flutter run -d chrome
 ```
 
-## Demo Mode
+For a phone, use `flutter devices` and replace `chrome` with the device ID.
+To target another Serverpod instance, pass
+`--dart-define=SERVER_URL=https://your-api.example/` to `flutter run` or
+`flutter build`. The URL must be the Serverpod API URL.
 
-Select **Demo** on the connection screen to explore the application without a running server.
+## Multiplayer demo
 
-Demo mode uses a local backend and supports single-device testing.
+1. On the host device, choose **Create room**. Edit the sample questions or
+   add questions, then create the room.
+2. On another device, choose **Join room**, enter the five-character code
+   and a name, or scan the host's QR code.
+3. Start the quiz on the host. Players answer on their own devices. The
+   leaderboard updates from server state.
+4. End each question and start the next one on the host. Start a pulse
+   prompt to collect emoji reactions, or finish the room.
 
-## Server Mode
+The server stores scores and reactions in PostgreSQL and enforces answer
+timing. The app subscribes to `watchRoom` and fetches a fresh snapshot after
+events, on app resume and periodically as a fallback. It retries a disconnected
+stream. Host and player tokens remain in memory on their respective devices.
+Closing the app loses those tokens, so a new room or player may be needed.
 
-Select **Server** on the connection screen and enter the URL of a compatible backend.
+## Tests
 
-For an Android emulator connecting to a local server, the default URL is
-
-```text
-http://10.0.2.2:8080
-```
-
-For a physical device, use the computer's local network IP address.
-
-## Project Structure
-
-```text
-pulsearena_flutter/
-├── android/
-├── ios/
-├── assets/
-├── lib/
-│   ├── main.dart
-│   ├── client.dart
-│   ├── protocol.dart
-│   ├── demo_backend.dart
-│   ├── theme.dart
-│   ├── session_provider.dart
-│   ├── home_screen.dart
-│   ├── join_room_screen.dart
-│   ├── host_view_screen.dart
-│   ├── quiz_question_view.dart
-│   ├── leaderboard_screen.dart
-│   ├── pulse_mode_screen.dart
-│   └── widgets.dart
-├── test/
-│   └── widget_test.dart
-├── web/
-├── pubspec.yaml
-└── README.md
-```
-
-## Testing
-
-Run static analysis
-
-```bash
-flutter analyze
-```
-
-Run automated tests
-
-```bash
+```cmd
 flutter test
 ```
 
-## Build APK
+The normal suite uses a fake API. An optional live test creates and finishes
+one room in the configured cloud database.
 
-```bash
-flutter build apk --release
+```cmd
+flutter test test/cloud_smoke_test.dart --dart-define=CLOUD_SMOKE=true
 ```
 
-The generated APK will be available at
+Use `SERVER_URL` as another Dart define to test a different deployment.
+The live test requires network access and leaves the finished test room in
+the database.
 
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
+## Source layout
 
-## Troubleshooting
-
-### Flutter command not found
-
-Ensure Flutter is installed and its `bin` directory is included in your system PATH.
-
-```bash
-flutter doctor
-```
-
-### Missing dependencies
-
-```bash
-flutter pub get
-```
-
-### Build errors
-
-```bash
-flutter clean
-flutter pub get
-flutter analyze
-flutter test
-```
-
-### Incorrect imports
-
-Flutter Material widgets use
-
-```dart
-import 'package:flutter/material.dart';
-```
-
-Ensure relative imports match the actual file locations under `lib/`.
-
-## Contributing
-
-1. Create a new branch.
-2. Make your changes.
-3. Run Flutter analysis and tests.
-4. Commit your changes.
-5. Submit a pull request.
-
-## Repository
-
-[PulseArena on GitHub](https://github.com/Buddhaakash/PulseArena)
+- `lib/arena_session.dart` manages the generated client, room credentials,
+  subscriptions and synchronization.
+- `lib/arena_screens.dart` contains the active host, join, lobby, quiz,
+  leaderboard and pulse flow.
+- Older demo and profile screens remain in the repository as reference
+  material. The active flow uses Serverpod directly.
