@@ -1,13 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../models/quiz.dart';
+import 'game_state.dart';
+import 'quiz.dart';
 import 'quiz_review_screen.dart';
-import '../shared/navigation.dart';
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
-import '../widgets/quiz_question_view.dart';
+import 'navigation.dart';
+import 'interactions.dart';
+import 'theme.dart';
+import 'widgets.dart';
+import 'quiz_question_view.dart';
 
 class ResultScreen extends StatelessWidget {
   final AnswerRecord record;

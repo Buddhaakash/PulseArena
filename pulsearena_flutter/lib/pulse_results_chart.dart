@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../models/pulse_state.dart';
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
+import 'pulse_state.dart';
+import 'interactions.dart';
+import 'theme.dart';
 
 /// Live vote distribution, shared by the participant and projector views.
 class PulseResultsChart extends StatelessWidget {

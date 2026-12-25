@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../shared/navigation.dart';
-import '../shared/widgets.dart';
+import 'navigation.dart';
+import 'widgets.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});

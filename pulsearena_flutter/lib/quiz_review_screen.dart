@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
+import 'game_state.dart';
 import 'leaderboard_screen.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class QuizReviewScreen extends StatelessWidget {
   const QuizReviewScreen({super.key});

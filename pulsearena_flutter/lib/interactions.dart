@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 /// Use the platform's reduced-motion preference for decorative transitions.
 Duration motionDuration(BuildContext context, Duration duration) =>

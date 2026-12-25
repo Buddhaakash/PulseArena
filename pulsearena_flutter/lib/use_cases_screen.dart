@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class UseCasesScreen extends StatelessWidget {
   const UseCasesScreen({super.key});

@@ -1,9 +1,9 @@
 import 'client.dart';
-import 'models/quiz.dart';
-import 'models/pulse_state.dart';
-import 'models/room_state.dart';
-import 'models/student_profile.dart';
-import 'models/subject.dart';
+import 'quiz.dart';
+import 'pulse_state.dart';
+import 'room_state.dart';
+import 'student_profile.dart';
+import 'subject.dart';
 
 class Endpoints {
   static const greeting = '/greeting';

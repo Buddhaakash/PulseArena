@@ -1,5 +1,5 @@
-import 'models/quiz.dart';
-import 'providers/session_provider.dart';
+import 'quiz.dart';
+import 'session_provider.dart';
 
 /// Compatibility accessors for screens using the shared session controller.
 class GameState {

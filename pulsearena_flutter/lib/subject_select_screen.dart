@@ -1,13 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../models/subject.dart';
-import '../protocol.dart';
+import 'game_state.dart';
+import 'subject.dart';
+import 'protocol.dart';
 import 'lobby_screen.dart';
-import '../shared/interactions.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'interactions.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class SubjectSelectScreen extends StatefulWidget {
   const SubjectSelectScreen({super.key});
