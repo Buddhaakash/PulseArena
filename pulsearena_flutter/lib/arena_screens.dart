@@ -456,7 +456,19 @@ class ArenaRoomScreen extends StatelessWidget {
             const Center(child: CircularProgressIndicator())
           else ...[
             if (room.status == 'lobby') ...[
-              if (session.isHost)
+              const SizedBox(height: 12),
+              Text(
+                'Lobby · ${players.length} players',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (session.isHost) ...[
+                const Text('Start the quiz when your players are ready.'),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: session.busy ? null : session.startQuiz,
+                  child: const Text('Start quiz'),
+                ),
+                const SizedBox(height: 12),
                 Center(
                   child: QrImageView(
                     data: session.code!,
@@ -464,16 +476,25 @@ class ArenaRoomScreen extends StatelessWidget {
                     backgroundColor: Colors.white,
                   ),
                 ),
-              const SizedBox(height: 12),
-              Text(
-                'Lobby · ${players.length} players',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              if (session.isHost)
-                FilledButton(
-                  onPressed: session.busy ? null : session.startQuiz,
-                  child: const Text('Start quiz'),
+              ] else ...[
+                const SizedBox(height: 12),
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(Icons.hourglass_empty),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'You joined the room. Waiting for the host to start the quiz. Questions will appear here automatically.',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+              ],
             ],
             if (room.status == 'quiz') ...[
               if (question == null)
