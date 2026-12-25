@@ -1,17 +1,48 @@
 import 'package:flutter/material.dart';
 
-import 'greetings_screen.dart';
+import 'arena_screens.dart';
+import 'arena_session.dart';
 import 'theme.dart';
-import 'session_provider.dart';
 
 void main() => runApp(const PulseArenaApp());
 
-class PulseArenaApp extends StatelessWidget {
-  const PulseArenaApp({super.key});
+class PulseArenaApp extends StatefulWidget {
+  const PulseArenaApp({super.key, this.session});
+
+  /// An optional session for widget tests.
+  final ArenaSession? session;
+
+  @override
+  State<PulseArenaApp> createState() => _PulseArenaAppState();
+}
+
+class _PulseArenaAppState extends State<PulseArenaApp>
+    with WidgetsBindingObserver {
+  late final ArenaSession _session =
+      widget.session ?? ArenaSession(ServerpodArenaApi());
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _session.refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (widget.session == null) _session.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SessionScope(
+    return ArenaScope(
+      session: _session,
       child: MaterialApp(
         title: 'PulseArena',
         debugShowCheckedModeBanner: false,
@@ -30,7 +61,7 @@ class PulseArenaApp extends StatelessWidget {
             elevation: 0,
           ),
         ),
-        home: const GreetingsScreen(),
+        home: const ArenaRoot(),
       ),
     );
   }
