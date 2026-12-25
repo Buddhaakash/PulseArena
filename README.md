@@ -8,7 +8,7 @@ Built for the **01 · Here, Together** challenge.
 
 ## Open the project
 
-- [Live web app](https://pulsearena.serverpod.space/)
+- **Live project:** [https://pulsearena.serverpod.space/](https://pulsearena.serverpod.space/)
 - [Serverpod API](https://pulsearena.api.serverpod.space/)
 - [GitHub repository](https://github.com/Buddhaakash/PulseArena)
 - Serverpod Cloud project ID: `pulsearena`
