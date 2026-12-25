@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../settings.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'settings.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 import 'profile_screen.dart';
 import 'use_cases_screen.dart';
 

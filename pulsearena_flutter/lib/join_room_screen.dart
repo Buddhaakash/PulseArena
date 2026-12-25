@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../protocol.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'game_state.dart';
+import 'protocol.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 import 'lobby_screen.dart';
 import 'qr_scanner_screen.dart';
 

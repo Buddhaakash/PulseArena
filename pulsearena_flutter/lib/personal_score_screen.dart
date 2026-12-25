@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../game_state.dart';
-import '../shared/navigation.dart';
-import '../shared/interactions.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'game_state.dart';
+import 'navigation.dart';
+import 'interactions.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class PersonalScoreScreen extends StatelessWidget {
   final int rank;

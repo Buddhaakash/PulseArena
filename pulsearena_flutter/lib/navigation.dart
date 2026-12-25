@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../screens/lobby_screen.dart';
+import 'lobby_screen.dart';
 import 'interactions.dart';
 
 PageRouteBuilder<T> animatedRoute<T>(BuildContext context, Widget page) {

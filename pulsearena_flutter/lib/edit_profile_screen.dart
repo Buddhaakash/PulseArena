@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import '../models/student_profile.dart';
-import '../protocol.dart';
-import '../shared/navigation.dart';
-import '../shared/theme.dart';
-import '../shared/widgets.dart';
+import 'student_profile.dart';
+import 'protocol.dart';
+import 'navigation.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final StudentProfile profile;
