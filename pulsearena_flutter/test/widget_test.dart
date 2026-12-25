@@ -110,6 +110,49 @@ class FakeArenaApi implements ArenaApi {
 }
 
 void main() {
+  testWidgets(
+    'joined players see waiting guidance and can answer when host starts',
+    (
+      tester,
+    ) async {
+      final api = FakeArenaApi();
+      final host = ArenaSession(api);
+      final player = ArenaSession(api);
+      await host.createRoom([
+        const pod.QuestionInput(
+          prompt: '2 + 2?',
+          options: ['3', '4'],
+          correctIndex: 1,
+          durationSeconds: 30,
+        ),
+      ]);
+      await player.joinRoom('K7M2P', 'Alex');
+      await tester.pumpWidget(
+        PulseArenaApp(key: const ValueKey('host'), session: host),
+      );
+      expect(find.text('Start quiz'), findsOneWidget);
+      await tester.pumpWidget(
+        PulseArenaApp(key: const ValueKey('player'), session: player),
+      );
+      expect(find.textContaining('Waiting for the host'), findsOneWidget);
+      expect(find.text('Start quiz'), findsNothing);
+
+      await host.startQuiz();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('2 + 2?'), findsOneWidget);
+      await tester.tap(find.text('4'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Correct! +900 points'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      host.dispose();
+      player.dispose();
+      await api.events.close();
+    },
+  );
+
   testWidgets('home opens host setup and join form', (tester) async {
     final session = ArenaSession(FakeArenaApi());
     await tester.pumpWidget(PulseArenaApp(session: session));
