@@ -11,7 +11,7 @@ class DemoBackend {
     'email': '',
     'year': 1,
     'quizzesPlayed': 0,
-    'bestScore': 0,
+    'bestScore': 0, 
   };
 
   static const _subjects = [
